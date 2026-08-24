@@ -1,0 +1,265 @@
+.<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doces Artesanais - Confeitaria</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #fdf8f5;
+            color: #4a3b32;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background-color: #e8a0bf;
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .grid-produtos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card-produto {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .card-produto:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-produto img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .card-info {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .card-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #6b4f4f;
+        }
+
+        .preco {
+            font-weight: bold;
+            color: #d86b93;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-adicionar {
+            background-color: #e8a0bf;
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn-adicionar:hover {
+            background-color: #d86b93;
+        }
+
+        /* Barra Flutuante do Carrinho */
+        .carrinho-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            border-top: 2px solid #e8a0bf;
+            padding: 1rem;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .carrinho-info {
+            font-size: 1.1rem;
+        }
+
+        .btn-whatsapp {
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #1ebd56;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Doces & Delícias</h1>
+        <p>Escolha seus doces favoritos e faça seu pedido direto no WhatsApp!</p>
+    </header>
+
+    <div class="container">
+        <div class="grid-produtos" id="grid-produtos"></div>
+    </div>
+
+    <div class="carrinho-bar">
+        <div class="carrinho-info">
+            <strong>Itens:</strong> <span id="qtd-itens">0</span> | 
+            <strong>Total:</strong> R$ <span id="valor-total">0,00</span>
+        </div>
+        <button class="btn-whatsapp" onclick="enviarPedido()">
+            🛒 Finalizar Pedido
+        </button>
+    </div>
+
+    <script>
+        // Número do celular da confeiteira (DDD + Número, sem espaços ou traços)
+        const SEU_NUMERO_WHATSAPP = "5511999999999"; 
+
+        // Lista de 15 produtos com imagens demonstrativas
+        const produtos = [
+            { id: 1, nome: "Bolo de Morango", preco: 85.00, img: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400" },
+            { id: 2, nome: "Cupcake de Chocolate", preco: 12.00, img: "https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=400" },
+            { id: 3, nome: "Macarons Sortidos (Caixa)", preco: 45.00, img: "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=400" },
+            { id: 4, nome: "Donuts Recheados", preco: 10.00, img: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=400" },
+            { id: 5, nome: "Torta de Limão", preco: 60.00, img: "https://images.unsplash.com/photo-1519869325930-281384150729?w=400" },
+            { id: 6, nome: "Brownie Tradicional", preco: 8.50, img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400" },
+            { id: 7, nome: "Bolo Red Velvet", preco: 95.00, img: "https://images.unsplash.com/photo-1586788680434-30d324b2d46f?w=400" },
+            { id: 8, nome: "Brigadeiros Gourmet (10 un)", preco: 25.00, img: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=400" },
+            { id: 9, nome: "Cheesecake de Frutas Vermelhas", preco: 75.00, img: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=400" },
+            { id: 10, nome: "Eclair de Baunilha", preco: 14.00, img: "https://images.unsplash.com/photo-1612203985729-70726954388c?w=400" },
+            { id: 11, nome: "Mini Tortas de Maçã", preco: 18.00, img: "https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?w=400" },
+            { id: 12, name: "Bolo de Cenoura c/ Chocolate", preco: 40.00, img: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=400" },
+            { id: 13, nome: "Cookie de Gotas de Chocolate", preco: 7.00, img: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400" },
+            { id: 14, nome: "Pudim de Leite Condensado", preco: 35.00, img: "https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?w=400" },
+            { id: 15, nome: "Pavê de Chocolate", preco: 50.00, img: "https://images.unsplash.com/photo-1579372786545-d24232daf58c?w=400" }
+        ];
+
+        let carrinho = {};
+
+        // Renderiza os produtos na tela
+        function carregarProdutos() {
+            const grid = document.getElementById('grid-produtos');
+            grid.innerHTML = '';
+
+            produtos.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'card-produto';
+                card.innerHTML = `
+                    <img src="${prod.img}" alt="${prod.nome}">
+                    <div class="card-info">
+                        <h3>${prod.nome}</h3>
+                        <div class="preco">R$ ${prod.preco.toFixed(2).replace('.', ',')}</div>
+                        <button class="btn-adicionar" onclick="adicionarAoCarrinho(${prod.id})">Adicionar</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Adiciona item ao carrinho
+        function adicionarAoCarrinho(id) {
+            if (carrinho[id]) {
+                carrinho[id].quantidade += 1;
+            } else {
+                const produto = produtos.find(p => p.id === id);
+                carrinho[id] = { ...produto, quantidade: 1 };
+            }
+            atualizarCarrinho();
+        }
+
+        // Atualiza os totais na barra flutuante
+        function atualizarCarrinho() {
+            let totalItens = 0;
+            let valorTotal = 0;
+
+            Object.values(carrinho).forEach(item => {
+                totalItens += item.quantidade;
+                valorTotal += item.preco * item.quantidade;
+            });
+
+            document.getElementById('qtd-itens').innerText = totalItens;
+            document.getElementById('valor-total').innerText = valorTotal.toFixed(2).replace('.', ',');
+        }
+
+        // Monta a mensagem e abre o WhatsApp
+        function enviarPedido() {
+            const itens = Object.values(carrinho);
+            
+            if (itens.length === 0) {
+                alert("Seu carrinho está vazio! Adicione algum doce antes de finalizar.");
+                return;
+            }
+
+            let mensagem = "Olá! Gostaria de fazer o seguinte pedido:\n\n";
+            let valorTotal = 0;
+
+            itens.forEach(item => {
+                const subtotal = item.preco * item.quantidade;
+                valorTotal += subtotal;
+                mensagem += `• ${item.quantidade}x ${item.nome} - R$ ${subtotal.toFixed(2).replace('.', ',')}\n`;
+            });
+
+            mensagem += `\n*Total do Pedido:* R$ ${valorTotal.toFixed(2).replace('.', ',')}`;
+
+            // Codifica a mensagem para formato de URL
+            const mensagemFormatada = encodeURIComponent(mensagem);
+            
+            // Abre o link do WhatsApp
+            const url = `https://wa.me/${SEU_NUMERO_WHATSAPP}?text=${mensagemFormatada}`;
+            window.open(url, '_blank');
+        }
+
+        // Inicializa a página
+        carregarProdutos();
+    </script>
+</body>
+</html>
